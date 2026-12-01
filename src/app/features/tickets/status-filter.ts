@@ -1,5 +1,5 @@
 import { Component, model } from '@angular/core';
-import { TicketStatus } from '../tickets/ticket';
+import { TicketStatus } from './ticket';
 
 @Component({
   selector: 'app-status-filter',

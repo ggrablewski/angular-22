@@ -13,7 +13,8 @@ import {
 import {MOCK_TICKETS} from '../mock-tickets';
 import {Ticket, TicketStatus} from '../ticket';
 import TicketRow from '../ticket-row/ticket-row';
-import {StatusFilter, StatusFilterValue} from '../../ticket/status-filter';
+import {StatusFilter, StatusFilterValue} from '../../tickets/status-filter';
+import { TicketFrontApi } from '../ticket-front-api';
 
 const PAGE_SIZE = 4;
 const STORAGE_KEY = 'opsboard.ticket-filters';
@@ -63,8 +64,10 @@ const NEXT_STATUS: Record<TicketStatus, TicketStatus> = {
 export default class TicketList {
 
   private readonly injector = inject(Injector);
+  private readonly ticketFrontApi = inject(TicketFrontApi);
 
-  protected readonly tickets = signal<Ticket[]>(MOCK_TICKETS);
+  // protected readonly tickets = signal<Ticket[]>(MOCK_TICKETS);
+  protected readonly tickets = this.ticketFrontApi.searchSignal('');
   protected readonly query = signal('');
   protected readonly status = signal<StatusFilterValue>('all');
 
@@ -103,7 +106,6 @@ export default class TicketList {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}');
       this.query.set(saved.query ?? '');
       this.status.set(saved.status ?? 'all');
-
       effect(
         () =>
           localStorage.setItem(
@@ -117,7 +119,8 @@ export default class TicketList {
 
   protected advance(ticket: Ticket): void {
     const status: TicketStatus = NEXT_STATUS[ticket.status];
-    this.tickets.update((list) => list.map((t) => (t.id === ticket.id ? { ...t, status } : t)));
+    // this.tickets.update((list) => list.map((t) => (t.id === ticket.id ? { ...t, status } : t)));
+    this.ticketFrontApi.update(ticket.id, { status }).subscribe();
   }
 
   protected focusSearchOnSlash(event: KeyboardEvent): void {

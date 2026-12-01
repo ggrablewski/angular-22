@@ -6,6 +6,7 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import { ticketApi } from './ticket-api';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
@@ -23,6 +24,7 @@ const angularApp = new AngularNodeAppEngine();
  * });
  * ```
  */
+app.use('/api', ticketApi);
 
 /**
  * Serve static files from /browser
