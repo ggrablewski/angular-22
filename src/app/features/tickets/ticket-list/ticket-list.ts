@@ -10,7 +10,6 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import {MOCK_TICKETS} from '../mock-tickets';
 import {Ticket, TicketStatus} from '../ticket';
 import TicketRow from '../ticket-row/ticket-row';
 import {StatusFilter, StatusFilterValue} from '../../tickets/status-filter';
@@ -66,7 +65,6 @@ export default class TicketList {
   private readonly injector = inject(Injector);
   private readonly ticketFrontApi = inject(TicketFrontApi);
 
-  // protected readonly tickets = signal<Ticket[]>(MOCK_TICKETS);
   protected readonly tickets = this.ticketFrontApi.resource;
 
   protected readonly query = signal('');
@@ -101,6 +99,7 @@ export default class TicketList {
 
   constructor() {
 
+    this.tickets.reload();
     // localStorage exists only in the browser. afterNextRender() never runs on the server and runs
     // after hydration, so the server HTML and the first client render stay identical.
     afterNextRender(() => {

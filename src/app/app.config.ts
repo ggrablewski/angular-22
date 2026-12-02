@@ -2,6 +2,7 @@ import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/
 import { provideClientHydration } from '@angular/platform-browser';
 import { provideRouter, withComponentInputBinding } from '@angular/router';
 import { provideHttpClient } from '@angular/common/http';
+import { provideSignalFormsConfig } from '@angular/forms/signals';
 
 import { routes } from './app.routes';
 
@@ -15,5 +16,11 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withComponentInputBinding()),
     provideHttpClient(),
     provideClientHydration(),
+    provideSignalFormsConfig({
+      classes: {
+        'is-invalid': ({ state }) => state().invalid(),
+        'is-valid': ({ state }) => state().valid() && state().touched(),
+      }
+    }),
   ],
 };

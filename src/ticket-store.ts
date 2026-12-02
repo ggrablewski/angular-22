@@ -1,7 +1,6 @@
-import { Ticket } from './ticket';
+import { Ticket } from "./app/features/tickets/ticket";
 
-/** Local data for the first screens (module 2). Module 3 moves it to the REST API. */
-export const MOCK_TICKETS: Ticket[] = [
+export const tickets: Ticket[] = [
   {
     id: 1,
     title: 'Payment gateway timeouts in production',
@@ -87,5 +86,22 @@ export const MOCK_TICKETS: Ticket[] = [
     status: 'done',
     priority: 'low',
     assignee: 'Tomasz Nowak',
+  },
+  {
+    id: 11,
+    title: 'Optimize prompt caching',
+    description:
+      'Correct and optimize the use of prmpt caching, by removing dynamic contents from the cached part of the prompt.',
+    status: 'new',
+    priority: 'medium',
+    assignee: 'Anna Wiśniewska',
+  },
+  {
+    id: 12,
+    title: 'Migrate the frontend app to Angular 22',
+    description:
+      'Raise the Angular version to 22 and make necessary corrections to use the fabulous features of the modern Angular.',
+    status: 'new',
+    priority: 'high',
   },
 ];
