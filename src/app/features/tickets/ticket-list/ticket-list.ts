@@ -67,14 +67,15 @@ export default class TicketList {
   private readonly ticketFrontApi = inject(TicketFrontApi);
 
   // protected readonly tickets = signal<Ticket[]>(MOCK_TICKETS);
-  protected readonly tickets = this.ticketFrontApi.searchSignal('');
+  protected readonly tickets = this.ticketFrontApi.resource;
+
   protected readonly query = signal('');
   protected readonly status = signal<StatusFilterValue>('all');
 
   protected readonly filtered = computed(() => {
     const q = this.query().trim().toLowerCase();
     const status = this.status();
-    return this.tickets()
+    return this.tickets.value()
       .filter(
         (t) => (status === 'all' || t.status === status) && t.title.toLowerCase().includes(q),
       );

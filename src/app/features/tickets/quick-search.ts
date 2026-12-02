@@ -15,26 +15,29 @@ type SearchState = { kind: 'idle' } | { kind: 'loading' } | { kind: 'done'; tick
            class="form-control me-2" placeholder="ticket quick search" aria-label="filter tickets with text"
            [value]="query()"
            (input)="query.set(quickSearch.value)"
+           (keydown.escape)="query.set('')"
     >
     @let s = state();
     @if (s.kind !== 'idle') {
       <div class="dropdown-menu show w-100 mt-1" role="status">
         @switch (s.kind) {
-        @case ('loading') {
-          <span class="dropdown-item-text"><span class="spinner-border spinner-border-sm"></span> Searching…</span>
+          @case ('loading') {
+            <span class="dropdown-item-text"><span class="spinner-border spinner-border-sm"></span> Searching…</span>
+          }
+          @case ('error') {
+            <span class="dropdown-item-text text-danger">Search is unavailable, try again.</span>
+          }
+          @case ('done') {
+            @for (t of s.tickets; track t.id) {
+                <a class="dropdown-item text-truncate" (click)="query.set('')" [routerLink]="['/tickets', t.id]">
+                  #{{ t.id }} {{ t.title }}
+                </a>
+            } @empty {
+                <span class="dropdown-item-text text-body-secondary">No results</span>
+            }
+          }
         }
-        @case ('error') {
-          <span class="dropdown-item-text text-danger">Search is unavailable, try again.</span>
-        }
-        @case ('done') {
-        @for (t of s.tickets; track t.id) {
-            <a class="dropdown-item text-truncate" [routerLink]="['/tickets', t.id]">#{{ t.id }} {{ t.title }}</a>
-        } @empty {
-        <span class="dropdown-item-text text-body-secondary">No results</span>
-      }
-    }
-    }
-    </div>
+      </div>
     }
   `,
 })

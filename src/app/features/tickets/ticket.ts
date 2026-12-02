@@ -9,3 +9,9 @@ export interface Ticket {
   priority: TicketPriority;
   assignee?: string;
 }
+
+export const STATUS_DESC: Record<TicketStatus, string> = {
+  new: "To do",
+  progress: "In implementation",
+  done: "In acceptance"
+};

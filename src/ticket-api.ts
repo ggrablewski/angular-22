@@ -94,6 +94,23 @@ const tickets: Ticket[] = [
     priority: 'low',
     assignee: 'Tomasz Nowak',
   },
+  {
+    id: 11,
+    title: 'Optimize prompt caching',
+    description:
+      'Correct and optimize the use of prmpt caching, by removing dynamic contents from the cached part of the prompt.',
+    status: 'new',
+    priority: 'medium',
+    assignee: 'Anna Wiśniewska',
+  },
+  {
+    id: 12,
+    title: 'Migrate the frontend app to Angular 22',
+    description:
+      'Raise the Angular version to 22 and make necessary corrections to use the fabulous features of the modern Angular.',
+    status: 'new',
+    priority: 'high',
+  },
 ];
 
 /** Simulated network latency, long enough to watch loading states and request cancellation. */
