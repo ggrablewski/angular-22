@@ -185,9 +185,9 @@ const STEPS = ['Problem', 'Reporter', 'Impact', 'Review'] as const;
           <dt class="col-sm-3">Impact</dt>
           <dd class="col-sm-9">{{nt.impact.affectedUsers}} users</dd>
         </dl>
-        <div class="alert alert-danger mt-3 mb-0" role="alert">
+        <div class="alert alert-warning mt-3 mb-0" role="alert">
           <button type="button" class="btn btn-link p-0 align-baseline" (click)="step.set(0)" >
-            Fix it
+            Review and correct
           </button>
         </div>
       }

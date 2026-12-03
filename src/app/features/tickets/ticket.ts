@@ -15,3 +15,11 @@ export const STATUS_DESC: Record<TicketStatus, string> = {
   progress: "In implementation",
   done: "In acceptance"
 };
+
+export const TEAM: string[] = [
+  'Marta Kowalska',
+  'Tomasz Nowak',
+  'Anna Wiśniewska',
+  'Piotr Zieliński',
+  'Jan Jankowski',
+]

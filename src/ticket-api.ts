@@ -2,6 +2,7 @@ import { Router, json } from 'express';
 
 import { Ticket } from './app/features/tickets/ticket';
 import { tickets } from './ticket-store';
+import { Metrics } from './app/features/dashboard/metrics';
 
 /**
  * A tiny in-memory REST API for the training (lives in the SSR Express server).
@@ -20,7 +21,7 @@ ticketApi.get('/tickets', async (req, res) => {
   const q = String(req.query['q'] ?? '')
     .trim()
     .toLowerCase();
-  await delay(q ? 600 : 300);
+  await delay(q ? 600 : 1000);
   if (q === 'boom') {
     res.status(500).json({ message: 'Search index is down' });
     return;
@@ -94,4 +95,19 @@ ticketApi.post('/tickets', async (req, res) => {
   };
   tickets.push(ticket);
   res.status(201).json(ticket);
+});
+
+// metrics
+ticketApi.get('/metrics', async (req, res) => {
+  await delay(1000);
+  res.json({
+    tickets: tickets.length,
+    new: tickets.filter(t => t.status === 'new').length,
+    inprogress: tickets.filter(t => t.status === 'progress').length,
+    closed: tickets.filter(t => t.status === 'done').length,
+    high: tickets.filter(t => t.priority === 'high').length,
+    medium: tickets.filter(t => t.priority === 'medium').length,
+    low: tickets.filter(t => t.priority === 'low').length,
+    unassigned: tickets.filter(t => !t.assignee).length
+  } satisfies Metrics);
 });

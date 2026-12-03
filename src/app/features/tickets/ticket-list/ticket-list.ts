@@ -12,8 +12,8 @@ import {
 } from '@angular/core';
 import {Ticket, TicketStatus} from '../ticket';
 import TicketRow from '../ticket-row/ticket-row';
-import {StatusFilter, StatusFilterValue} from '../../tickets/status-filter';
 import { TicketFrontApi } from '../ticket-front-api';
+import { StatusFilter, StatusFilterValue } from './status-filter';
 
 const PAGE_SIZE = 4;
 const STORAGE_KEY = 'opsboard.ticket-filters';
@@ -42,21 +42,52 @@ const NEXT_STATUS: Record<TicketStatus, TicketStatus> = {
         <app-status-filter [(value)]="status"/>
       </div>
     </nav>
-    <ul class="ticket-list">
-      @for (ticket of pageTickets(); track ticket.id) {
-      <li><app-ticket-row [ticket]="ticket" (advance)="advance($event)" /></li>
+    @if (tickets.error()) {
+      <div class="alert alert-danger" role="alert">
+      Could not load tickets
+      <button
+      type="button"
+      class="btn btn-sm btn-outline-danger mx-4"
+      (click)="tickets.reload()"
+      >
+      Retry
+      </button>
+      </div>
+    } @else if (tickets.isLoading() && !tickets.hasValue()) {
+      <div class="list-group mb-3 placeholder-glow" aria-busy="true">
+      @for (i of placeholders; track i) {
+        <div class="list-group-item"><span class="placeholder col-8"></span></div>
       }
-    </ul>
-    @if (pageCount() > 1) {
-        <nav aria-label="Ticket pages">
-        <ul class="pagination pagination-sm">
-            @for (p of pages(); track p) {
-                <li class="page-item" [class.active]="p === page()">
-                <button type="button" class="page-link" (click)="page.set(p)">{{ p }}</button>
-                </li>
-            }
-        </ul>
-        </nav>
+      </div>
+    } @else {
+      <ul class="ticket-list">
+        @for (ticket of pageTickets(); track ticket.id) {
+        <li><app-ticket-row
+          [ticket]="ticket" (advance)="advance($event)"
+          animate.enter="row-enter"
+          animate.leave="row-leave"
+        /></li>
+        } @empty {
+          <div class="alert alert-danger" role="alert">
+            <i class="bi bi-inbox fs-1 d-block"></i>
+            <span>No ticket matches the selected criteria.</span>
+            <button type="button" class="btn btn-link mx-4" (click)="clearFilters()">
+              Clear filters
+            </button>
+          </div>
+        }
+      </ul>
+      @if (pageCount() > 1) {
+          <nav aria-label="Ticket pages">
+          <ul class="pagination pagination-sm">
+              @for (p of pages(); track p) {
+                  <li class="page-item" [class.active]="p === page()">
+                  <button type="button" class="page-link" (click)="page.set(p)">{{ p }}</button>
+                  </li>
+              }
+          </ul>
+          </nav>
+      }
     }
   `,
 })
@@ -85,6 +116,7 @@ export default class TicketList {
     return 1;
   });
 
+  protected readonly placeholders = Array(PAGE_SIZE);
   protected readonly pageCount = computed(() => Math.ceil(this.filtered().length / PAGE_SIZE));
   protected readonly pages = computed(() =>
     Array.from({ length: this.pageCount() }, (_, i) => i + 1),
@@ -119,7 +151,6 @@ export default class TicketList {
 
   protected advance(ticket: Ticket): void {
     const status: TicketStatus = NEXT_STATUS[ticket.status];
-    // this.tickets.update((list) => list.map((t) => (t.id === ticket.id ? { ...t, status } : t)));
     this.ticketFrontApi.update(ticket.id, { status }).subscribe();
   }
 
@@ -130,6 +161,11 @@ export default class TicketList {
       event.preventDefault();
       this.searchInput().nativeElement.focus();
     }
+  }
+
+  protected clearFilters(): void {
+    this.query.set('');
+    this.status.set('all');
   }
 
 }
