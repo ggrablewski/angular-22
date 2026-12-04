@@ -7,8 +7,7 @@ import {HttpErrorResponse} from '@angular/common/http';
 import {TicketFrontApi} from '../ticket-front-api';
 import { FieldErrors } from './field-errors';
 import TicketPriorityBadge from '../ticket-priority-badge/ticket-priority-badge';
-import {Ticket} from '../ticket';
-import { tickets } from '../../../../ticket-store';
+import { TicketStore } from '../ticket-store';
 
 const STEPS = ['Problem', 'Reporter', 'Impact', 'Review'] as const;
 
@@ -223,6 +222,7 @@ export default class TicketNew {
 
   private readonly router = inject(Router);
   private readonly api = inject(TicketFrontApi);
+  private readonly store = inject(TicketStore);
 
   private readonly draft = signal<TicketDraft>(structuredClone(EMPTY_DRAFT));
   private readonly saved = signal(false);
@@ -236,13 +236,7 @@ export default class TicketNew {
           const ticket = await firstValueFrom(this.api.create(basics));
           this.saved.set(true); // let the canDeactivate guard pass
           await this.router.navigate(['/tickets', ticket.id]);
-          tickets.push({
-            id: ticket.id,
-            title: basics.title,
-            description: basics.description,
-            status: 'new',
-            priority: basics.priority,
-          } satisfies Ticket);
+          this.store.added(ticket);
 
           return undefined;
         } catch (e) {

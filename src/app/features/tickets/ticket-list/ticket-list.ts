@@ -14,6 +14,7 @@ import {Ticket, TicketStatus} from '../ticket';
 import TicketRow from '../ticket-row/ticket-row';
 import { TicketFrontApi } from '../ticket-front-api';
 import { StatusFilter, StatusFilterValue } from './status-filter';
+import { TicketStore } from '../ticket-store';
 
 const PAGE_SIZE = 4;
 const STORAGE_KEY = 'opsboard.ticket-filters';
@@ -25,6 +26,7 @@ const NEXT_STATUS: Record<TicketStatus, TicketStatus> = {
 
 @Component({
   selector: 'app-ticket-list',
+  providers: [TicketStore],
   imports: [TicketRow, StatusFilter],
   host: { '(document:keydown)': 'focusSearchOnSlash($event)' },
   template: `
@@ -42,18 +44,20 @@ const NEXT_STATUS: Record<TicketStatus, TicketStatus> = {
         <app-status-filter [(value)]="status"/>
       </div>
     </nav>
-    @if (tickets.error()) {
+<!--    @if (tickets.error()) {-->
+    @if (store.error()) {
       <div class="alert alert-danger" role="alert">
       Could not load tickets
       <button
       type="button"
       class="btn btn-sm btn-outline-danger mx-4"
-      (click)="tickets.reload()"
+      (click)="store.reload()"
       >
       Retry
       </button>
       </div>
-    } @else if (tickets.isLoading() && !tickets.hasValue()) {
+<!--    } @else if (tickets.isLoading() && !tickets.hasValue()) {-->
+    } @else if (store.loading()) {
       <div class="list-group mb-3 placeholder-glow" aria-busy="true">
       @for (i of placeholders; track i) {
         <div class="list-group-item"><span class="placeholder col-8"></span></div>
@@ -95,8 +99,10 @@ export default class TicketList {
 
   private readonly injector = inject(Injector);
   private readonly ticketFrontApi = inject(TicketFrontApi);
+  protected readonly store = inject(TicketStore);
 
-  protected readonly tickets = this.ticketFrontApi.resource;
+  // protected readonly tickets = this.ticketFrontApi.resource;
+  protected readonly tickets = this.store.tickets;
 
   protected readonly query = signal('');
   protected readonly status = signal<StatusFilterValue>('all');
@@ -104,10 +110,9 @@ export default class TicketList {
   protected readonly filtered = computed(() => {
     const q = this.query().trim().toLowerCase();
     const status = this.status();
-    return this.tickets.value()
-      .filter(
-        (t) => (status === 'all' || t.status === status) && t.title.toLowerCase().includes(q),
-      );
+    // return this.tickets.value()
+    return this.tickets()
+      .filter(t => (status === 'all' || t.status === status) && t.title.toLowerCase().includes(q));
   });
 
   protected readonly page = linkedSignal( () => {
@@ -131,7 +136,9 @@ export default class TicketList {
 
   constructor() {
 
-    this.tickets.reload();
+    // this.tickets.reload();
+    // this.store.reload();
+
     // localStorage exists only in the browser. afterNextRender() never runs on the server and runs
     // after hydration, so the server HTML and the first client render stay identical.
     afterNextRender(() => {
@@ -149,9 +156,15 @@ export default class TicketList {
     });
   }
 
+  // protected advance(ticket: Ticket): void {
+  //   const status: TicketStatus = NEXT_STATUS[ticket.status];
+  //   this.ticketFrontApi.update(ticket.id, { status }).subscribe();
+  // }
+
   protected advance(ticket: Ticket): void {
-    const status: TicketStatus = NEXT_STATUS[ticket.status];
-    this.ticketFrontApi.update(ticket.id, { status }).subscribe();
+    this.store.update(ticket.id, {
+      status: NEXT_STATUS[ticket.status],
+    });
   }
 
   protected focusSearchOnSlash(event: KeyboardEvent): void {

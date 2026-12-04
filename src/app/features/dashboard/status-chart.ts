@@ -20,7 +20,7 @@ import {Metrics} from './metrics';
       <div class="card text-bg-warning mb-3" style="max-width: 18rem;">
         <div class="card-body">
           <h5 class="card-title">Tickets in progress</h5>
-          <p class="card-text">{{metrics().tickets}}</p>
+          <p class="card-text">{{metrics().inprogress}}</p>
         </div>
       </div>
       <div class="card text-bg-primary mb-3" style="max-width: 18rem;">

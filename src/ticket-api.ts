@@ -1,7 +1,7 @@
 import { Router, json } from 'express';
 
 import { Ticket } from './app/features/tickets/ticket';
-import { tickets } from './ticket-store';
+import { tickets } from './ticket-mock-store';
 import { Metrics } from './app/features/dashboard/metrics';
 
 /**
